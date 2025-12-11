@@ -1,15 +1,14 @@
-from math import floor
-
+# AOC 2025 day 1 solutions
 
 def main():
     
     with open("../input/day1/input.txt") as f:
-        puzzle_input = [(line[0], int(line[1:])) for line in f.read().splitlines()]
+        puzzle_input : list[tuple[str, int]] = [(line[0], int(line[1:])) for line in f.read().splitlines()]
 
     #print(puzzle_input)
 
-    p1_ans = solve_p1(puzzle_input)
-    p2_ans = solve_p2(puzzle_input)
+    p1_ans : int = solve_p1(puzzle_input)
+    p2_ans : int = solve_p2(puzzle_input)
 
     print(f"p1_answer: {p1_ans}\np2_answer: {p2_ans}")
 
@@ -21,7 +20,6 @@ def solve_p1(puzzle_input : list[tuple[str, int]]):
 
     for direction, amount in puzzle_input:
         # print(f"direction: {direction}, amount: {amount}")
-
         if direction == "L":
             amount *= -1
         dial = (dial + amount) % 100
@@ -30,6 +28,7 @@ def solve_p1(puzzle_input : list[tuple[str, int]]):
             zero_count += 1
 
     return zero_count
+
 
 def solve_p2(puzzle_input : list[tuple[str, int]]):
 
