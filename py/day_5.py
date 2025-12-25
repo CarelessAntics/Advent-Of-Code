@@ -19,7 +19,7 @@ def solve_p1(ranges : list[tuple[int, int]], numbers : list[int]) -> int:
     return count
 
 
-def solve_p2(ranges : list[tuple[int, int]]):
+def solve_p2(ranges : list[tuple[int, int]]) -> int:
     count = 0
     merged = merge_ranges(ranges)
     for r in merged:
@@ -31,12 +31,12 @@ def solve_p2(ranges : list[tuple[int, int]]):
 # Merge ranges to remove overlaps
 # Performs multiple recursive passes until no more changes are made
 def merge_ranges(ranges : list[tuple[int, int]]) -> list:
-    sorted_ranges = sorted(ranges, key= lambda x : x[0])
-    merged = []
+    sorted_ranges : list = sorted(ranges, key= lambda x : x[0])
+    merged : list = []
 
     # Flags for new pass and skip one loop
-    changed = False
-    skip = False
+    changed : bool = False
+    skip : bool = False
 
     for i in range(len(sorted_ranges)):
         if skip:
@@ -47,8 +47,8 @@ def merge_ranges(ranges : list[tuple[int, int]]) -> list:
             # If next range's low bound is lower than current range's high bound, set new low bound to current low and next high
             if sorted_ranges[i+1][0] <= sorted_ranges[i][1]:
                 changed = True
-                lower = sorted_ranges[i][0]
-                upper = sorted_ranges[i+1][1]
+                lower : int = sorted_ranges[i][0]
+                upper : int = sorted_ranges[i+1][1]
 
                 # Furthermore, if next range's high bound is lower than current range's high bound, just use the current range
                 if sorted_ranges[i+1][1] <= sorted_ranges[i][1]:
