@@ -8,19 +8,13 @@ def main() -> None:
 
 def p1_answer(puzzle_in : list[int]) -> int:
     ids: set = set(puzzle_in)
-    counts: dict = {}
-    for id in ids:
-        counts[id] = puzzle_in.count(id)
-
+    counts: dict = {id: puzzle_in.count(id) for id in ids}
     counts_sorted: list[int] = [key[0] for key in sorted(counts.items(), key=lambda x: x[1])]
     return math.prod(counts_sorted[-3:])
 
 def p2_answer(puzzle_in : list[int]) -> int:
     ids: set = set(puzzle_in)
-    counts: dict = {}
-    for id in ids:
-        counts[id] = puzzle_in.count(id)
-
+    counts: dict = {id: puzzle_in.count(id) for id in ids}
     counts_sorted: list[int] = [key[0] for key in sorted(counts.items(), key=lambda x: x[1])]
     return math.prod(counts_sorted[:3])
 
