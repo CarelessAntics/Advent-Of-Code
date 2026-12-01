@@ -12,8 +12,8 @@ def p1_answer(puzzle_in : list):
     for id in ids:
         counts[id] = puzzle_in.count(id)
 
-    counts_sorted = {k: v for k, v in sorted(counts.items(), key=lambda x: x[1])}
-    return math.prod(list(reversed(counts_sorted.keys()))[:3])
+    counts_sorted = [key[0] for key in sorted(counts.items(), key=lambda x: x[1])]
+    return math.prod(counts_sorted[-3:])
 
 def p2_answer(puzzle_in : list):
     ids = set(puzzle_in)
@@ -21,8 +21,8 @@ def p2_answer(puzzle_in : list):
     for id in ids:
         counts[id] = puzzle_in.count(id)
 
-    counts_sorted = {k: v for k, v in sorted(counts.items(), key=lambda x: x[1])}
-    return math.prod(list(counts_sorted.keys())[:3])
+    counts_sorted = [key[0] for key in sorted(counts.items(), key=lambda x: x[1])]
+    return math.prod(counts_sorted[:3])
 
 if __name__ == "__main__":
     main()
