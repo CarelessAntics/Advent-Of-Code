@@ -6,7 +6,6 @@ def format_input(in_path : str, callback : callable) -> ...:
 
     return callback(input_str)
 
-def print_answers(puzzle_input : ..., p1_func : callable, p2_func : callable = None) -> None:
-    print(f"Solution 1 is {p1_func(puzzle_input)}")
-    if p2_func is not None:
-        print(f"Solution 2 is {p2_func(puzzle_input)}")
+def print_answers(puzzle_input : ..., *args : list[callable]) -> None:
+    for i in range(len(args)):
+        print(f"Solution {i+1} is {args[i](puzzle_input)}")
