@@ -1,10 +1,9 @@
-from aoc_util import format_input
+from aoc_util import format_input, print_answers
 import math
 
 def main() -> None:
     puzzle_in: list[int] = format_input("../inputs/day1.txt", lambda x: [int(y) for y in x.split('\n')])
-    print(p1_answer(puzzle_in))
-    print(p2_answer(puzzle_in))
+    print_answers(puzzle_in, p1_answer, p2_answer)
 
 def p1_answer(puzzle_in : list[int]) -> int:
     ids: set = set(puzzle_in)

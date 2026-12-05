@@ -1,9 +1,8 @@
-from aoc_util import format_input
+from aoc_util import format_input, print_answers
 
 def main() -> None:
     puzzle_input: str = format_input("../inputs/day2.txt", lambda x: x)
-    print(p1_answer(puzzle_input))
-    print(p2_answer(puzzle_input))
+    print_answers(puzzle_input, p1_answer, p2_answer)
 
 
 def p1_answer(puzzle_input) -> int:

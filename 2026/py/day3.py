@@ -1,9 +1,8 @@
-from aoc_util import format_input
+from aoc_util import format_input, print_answers
 
 def main() -> None:
     puzzle_input: list[list[bool]] = format_input("../inputs/day3.txt", lambda x: [[ch == '#' for ch in line] for line in x.split('\n')])
-    print(p1_answer(puzzle_input))
-    print(p2_answer(puzzle_input))
+    print_answers(puzzle_input, p1_answer, p2_answer)
 
 
 # Instead of a big grid of trees, just save their row index and compare those

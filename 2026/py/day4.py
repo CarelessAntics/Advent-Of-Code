@@ -1,11 +1,9 @@
-from aoc_util import format_input
+from aoc_util import format_input, print_answers
 import math
 
 def main() -> None:
     puzzle_input: list[str] = format_input("../inputs/day4.txt", lambda x: x.split('\n'))
-
-    print(p1_answer(puzzle_input))
-    print(p2_answer(puzzle_input))
+    print_answers(puzzle_input, p1_answer, p2_answer)
 
 def p1_answer(puzzle_in: list[str]) -> int:
     instruction_sum: int = 0
