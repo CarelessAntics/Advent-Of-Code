@@ -1,33 +1,45 @@
 from aoc_util import format_input, print_answers
 from itertools import product
+import sys
 
 def main() -> None:
     puzzle_input = format_input("../inputs/day5.txt", format_buttons)
-    print_answers(puzzle_input, p1_answer)
-    #print(make_octal('9'), make_octal('123'), make_octal('173'))
-    #print(execute_command('81', ("replace", '1', '9')))
+    print_answers(puzzle_input, p1_answer, p2_answer)
 
 def p1_answer(puzzle_in):
     button_presses: set = {0}
     command_groups = product(puzzle_in, repeat=3)
-    '''appends = [x for x in puzzle_in if x[0] == 'append']
-    command_groups = []
-    for cmd in appends:
-        for butt1, butt2 in button_perms_of_2:
-            command_groups.append([cmd, butt1, butt2])
-        for butt in puzzle_in:
-            command_groups.append([cmd, butt])'''
 
-    #print(command_groups)
     for command_group in command_groups:
         res = '0'
-        # print(command_group)
+
         for command in command_group:
             res = execute_command(res, command)
-        # print(res)
+
         button_presses.add(int(res))
-    print(sorted(list(button_presses)))
     return sum(button_presses)
+
+def p2_answer(puzzle_in):
+    button_presses: set = {0}
+
+    sys.setrecursionlimit(10**6) # My beloved
+    button_presses_recursive(puzzle_in, button_presses)
+
+    return sum(button_presses)
+
+def button_presses_recursive(commands: tuple[str, ...], value_set, current_value='0') -> None:
+    new_value = '0'
+    for cmd in commands:
+        if current_value == '0' and cmd[0] != 'append':
+            continue
+
+        new_value: str = execute_command(current_value, cmd)
+
+        if len(new_value) > 4 or int(new_value) in value_set or new_value == '0':
+            continue
+
+        value_set.add(int(new_value))
+        button_presses_recursive(commands, value_set, new_value)
 
 
 def execute_command(data_in: str, cmd: tuple[str, ...]) -> str:
