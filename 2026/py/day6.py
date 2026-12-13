@@ -1,6 +1,5 @@
 from aoc_util import format_input, print_answers
 import math
-import numpy as np
 
 def puzzle_format(raw_in):
     step1 = raw_in.split('\n')
@@ -119,54 +118,40 @@ def p2_answer(puzzle_in: list[tuple[int, list[int]]]) -> int:
         for x, light in enumerate(row):
             ordered_grid_dict[light] = (x, y)
 
-    '''basis_orig = []
-    basis_target = []
-    dt = np.dtype('int', 'int', 'int')
-    for i, coord in targets.items():
-        basis_orig.append(ordered_grid_dict[i] + (1,))
-        basis_target.append(coord + (1,))
+    found = {}
+    for flip in ['x', 'y', 'both']:
+        flipped = grid_flip(ordered_grid_dict, grid_side_length, flip)
+        translate = tuple(a - b for a, b in zip(targets[1], flipped[1])) 
+        translated = grid_translate(ordered_grid_dict, translate)
+        print(translated)
+        if all(coord[0] == translated[tgt][0] and coord[1] == translated[tgt][1] for tgt, coord in targets.items()):
+            found = flipped
+            break
+        for rot in ['cw', 'ccw']:
+            rotated = grid_rotate(flipped, grid_side_length, rot)
+            translate = tuple(a - b for a, b in zip(targets[1], rotated[1])) 
+            translated = grid_translate(ordered_grid_dict, translate)
+            if all(coord[0] == translated[tgt][0] and coord[1] == translated[tgt][1] for tgt, coord in targets.items()):
+                found = flipped
+                break
 
-    print(basis_orig, basis_target)
-    matrix_orig = np.array(basis_orig, dtype=dt)
-    matrix_target = np.array(basis_target, dtype=dt)
-
-    transform = matrix_orig @ matrix_target
-
-    tgt = np.array(ordered_grid_dict[7] + (1,), dtype=dt)
-    print(tgt)
-    print(np.multiply(tgt, transform))'''
-    
-    translate = np.array([a-b for a, b in zip(targets[1], ordered_grid_dict[1])])
-    direction_orig = np.array([b-a for a, b in zip(ordered_grid_dict[1], ordered_grid_dict[2])])
-    direction_new = np.array([b-a for a, b in zip(targets[1], targets[2])])
-    dot_product = np.dot(direction_orig, direction_new)
-    norms = np.linalg.norm(direction_orig) * np.linalg.norm(direction_new)
-    cos_theta = np.clip(dot_product / norms, -1, 1)
-
-    angle_rad = np.arccos(cos_theta)
-    angle_deg = np.degrees(angle_rad)
-
-    p1 = np.array(ordered_grid_dict[1])
-    p2 = np.array(ordered_grid_dict[2])
-    print(p1, p2)
-    print(p1 + translate, p2 + translate)
-
-    print(p1 + translate)
-    print(coord_rotate(p2 + translate, p1, angle_deg))
-    '''print(ordered_grid_dict)
+    if found:
+        print(found[7])
+    else:
+        print('uh oh')
 
     print("original")
-    grid_print(ordered_grid)
+    print(ordered_grid_dict)
     print("rotated")
-    grid_print(grid_rotate(ordered_grid, direction='cw'))
-    grid_print(grid_rotate(ordered_grid, direction='ccw'))
+    print(grid_rotate(ordered_grid_dict, grid_side_length, direction='cw'))
+    print(grid_rotate(ordered_grid_dict, grid_side_length, direction='ccw'))
     print("flipped")
-    grid_print(grid_flip(ordered_grid, axis='x'))
-    grid_print(grid_flip(ordered_grid, axis='y'))
-    grid_print(grid_flip(ordered_grid, axis='both'))'''
+    print(grid_flip(ordered_grid_dict, grid_side_length, axis='x'))
+    print(grid_flip(ordered_grid_dict, grid_side_length, axis='y'))
+    print(grid_flip(ordered_grid_dict, grid_side_length, axis='both'))
 
     
-def grid_flip(grid: list[list[int]], axis: str = 'x') -> list[list[int]]:
+'''def grid_flip(grid: list[list[int]], axis: str = 'x') -> list[list[int]]:
     axis = axis.lower()
     if axis == 'x' or axis == 'both':
         grid = [x[::-1] for x in grid]
@@ -175,12 +160,53 @@ def grid_flip(grid: list[list[int]], axis: str = 'x') -> list[list[int]]:
 
     return grid
 
-def coord_rotate(coord_in: tuple[int, int], pivot: tuple[int, int], angle: float) -> tuple:
-    theta = np.radians(angle)
-    coord = coord_in - pivot
-    c, s = np.cos(theta), np.sin(theta)
-    R = np.array(((c, -s), (s, c)))
-    return (np.array(coord) @ R) + pivot
+def grid_rotate(grid: list[list[int]], direction: str = 'cw') -> list[list[int]]:
+    new_grid = []
+    direction = direction.lower()
+
+    if direction == 'cw':
+        for x in range(len(grid[0])):
+            row = []
+            for y in range(len(grid) -1, -1, -1):
+                row.append(grid[y][x])
+            new_grid.append(row)
+    elif direction == 'ccw':
+        for x in range(len(grid[0]) -1, -1, -1):
+            row = []
+            for y in range(len(grid)):
+                row.append(grid[y][x])
+            new_grid.append(row)
+
+    return new_grid'''
+
+def grid_flip(ordered_grid: dict[int: tuple[int, int]], grid_side_length: int, axis: str = 'x') -> dict[int: tuple[int, int]]:
+    grid_half = grid_side_length // 2
+    new_grid = {}
+    axis = axis.lower()
+    for light, coord in ordered_grid.items():
+        new_coord = [x - grid_half for x in coord]
+        if axis in ('x', 'both'):
+            new_coord[0] *= -1
+        if axis in ('y', 'both'):
+            new_coord[1] *= -1
+        new_grid[light] = tuple(x + grid_half for x in new_coord)
+    return new_grid
+
+def grid_rotate(ordered_grid: dict[int: tuple[int, int]], grid_side_length: int, direction: str = 'cw') -> dict[int: tuple[int, int]]:
+    grid_half = grid_side_length // 2
+    new_grid = {}
+    direction = direction.lower()
+    for light, coord in ordered_grid.items():
+        new_coord = [x - grid_half for x in coord]
+        if direction == 'cw':
+            new_coord = [new_coord[1], -new_coord[0]]
+        if direction == 'ccw':
+            new_coord = [-new_coord[1], new_coord[0]]
+        new_grid[light] = tuple(x + grid_half for x in new_coord)
+    return new_grid
+
+def grid_translate(ordered_grid: dict[int: tuple[int, int]], amount: tuple[int, int]):
+    return {k: (v[0] + amount[0], v[1] + amount[1]) for k, v in ordered_grid.items()}
 
 def grid_print(grid) -> None:
     print('---' * len(grid[0]), sep='\t')
