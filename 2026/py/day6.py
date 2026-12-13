@@ -8,7 +8,7 @@ def puzzle_format(raw_in):
     return step3
 
 def main() -> None:
-    puzzle_input = format_input("../inputs/test.txt", puzzle_format)
+    puzzle_input = format_input("../inputs/day6.txt", puzzle_format)
     print_answers(puzzle_input, p1_answer, p2_answer)
 
 def p1_answer(puzzle_in: list[tuple[int, list[int]]]) -> int:
@@ -66,7 +66,7 @@ def p2_answer(puzzle_in: list[tuple[int, list[int]]]) -> int:
                     2: (10, 22),
                     3: (12, 20)}
     
-    targets = targets_test
+    # targets = targets_test
     grid = {}
 
     for light, connections in puzzle_in:
@@ -103,6 +103,7 @@ def p2_answer(puzzle_in: list[tuple[int, list[int]]]) -> int:
                 edge.append(current)
             ordered_edges.append(edge)
 
+    # Rebuild the grid regardless of orientation using one of the previously discovered edges
     ordered_grid = [ordered_edges[0]]
     for y in range(len(ordered_grid[0]) - 1):
         previous_line = ordered_grid[y-1]
@@ -113,72 +114,35 @@ def p2_answer(puzzle_in: list[tuple[int, list[int]]]) -> int:
             new_line.append([n for n in grid[x] if n not in current_line and n not in previous_line][0])
         ordered_grid.append(new_line)
 
+    # Convert the grid into a dictionary with key:value -> ID:coordinate
     ordered_grid_dict = {}
     for y, row in enumerate(ordered_grid):
         for x, light in enumerate(row):
             ordered_grid_dict[light] = (x, y)
 
+    # Turns out I was horribly overthinking the assignment. The grid can only be flipped, rotated by 90deg increments, or translated. Not scaled
+    # Try out all the combinations of flips and rotations, and find the combo where all the given anchor points match
     found = {}
-    for flip in ['x', 'y', 'both']:
+    for flip in ['no', 'x', 'y', 'both']:
         flipped = grid_flip(ordered_grid_dict, grid_side_length, flip)
         translate = tuple(a - b for a, b in zip(targets[1], flipped[1])) 
-        translated = grid_translate(ordered_grid_dict, translate)
-        print(translated)
+        translated = grid_translate(flipped, translate)
+        #print(flip, translate, translated)
         if all(coord[0] == translated[tgt][0] and coord[1] == translated[tgt][1] for tgt, coord in targets.items()):
-            found = flipped
+            found = translated
             break
         for rot in ['cw', 'ccw']:
             rotated = grid_rotate(flipped, grid_side_length, rot)
             translate = tuple(a - b for a, b in zip(targets[1], rotated[1])) 
-            translated = grid_translate(ordered_grid_dict, translate)
+            translated = grid_translate(rotated, translate)
+            #print(flip, rot, translate, translated)
             if all(coord[0] == translated[tgt][0] and coord[1] == translated[tgt][1] for tgt, coord in targets.items()):
-                found = flipped
+                found = translated
                 break
 
-    if found:
-        print(found[7])
-    else:
-        print('uh oh')
+    return found[2026]
 
-    print("original")
-    print(ordered_grid_dict)
-    print("rotated")
-    print(grid_rotate(ordered_grid_dict, grid_side_length, direction='cw'))
-    print(grid_rotate(ordered_grid_dict, grid_side_length, direction='ccw'))
-    print("flipped")
-    print(grid_flip(ordered_grid_dict, grid_side_length, axis='x'))
-    print(grid_flip(ordered_grid_dict, grid_side_length, axis='y'))
-    print(grid_flip(ordered_grid_dict, grid_side_length, axis='both'))
-
-    
-'''def grid_flip(grid: list[list[int]], axis: str = 'x') -> list[list[int]]:
-    axis = axis.lower()
-    if axis == 'x' or axis == 'both':
-        grid = [x[::-1] for x in grid]
-    if axis == 'y' or axis == 'both':
-        grid = grid[::-1]
-
-    return grid
-
-def grid_rotate(grid: list[list[int]], direction: str = 'cw') -> list[list[int]]:
-    new_grid = []
-    direction = direction.lower()
-
-    if direction == 'cw':
-        for x in range(len(grid[0])):
-            row = []
-            for y in range(len(grid) -1, -1, -1):
-                row.append(grid[y][x])
-            new_grid.append(row)
-    elif direction == 'ccw':
-        for x in range(len(grid[0]) -1, -1, -1):
-            row = []
-            for y in range(len(grid)):
-                row.append(grid[y][x])
-            new_grid.append(row)
-
-    return new_grid'''
-
+# Place coordinate origin to middle of grid, then negate each coordinate along specified axis, and finish by moving the grid to starting location
 def grid_flip(ordered_grid: dict[int: tuple[int, int]], grid_side_length: int, axis: str = 'x') -> dict[int: tuple[int, int]]:
     grid_half = grid_side_length // 2
     new_grid = {}
@@ -192,6 +156,7 @@ def grid_flip(ordered_grid: dict[int: tuple[int, int]], grid_side_length: int, a
         new_grid[light] = tuple(x + grid_half for x in new_coord)
     return new_grid
 
+# Place coordinate origin to middle of grid, then rotate 90deg by swizzling and negating the coordinate elements, and finish by moving the grid to starting location
 def grid_rotate(ordered_grid: dict[int: tuple[int, int]], grid_side_length: int, direction: str = 'cw') -> dict[int: tuple[int, int]]:
     grid_half = grid_side_length // 2
     new_grid = {}
@@ -208,31 +173,6 @@ def grid_rotate(ordered_grid: dict[int: tuple[int, int]], grid_side_length: int,
 def grid_translate(ordered_grid: dict[int: tuple[int, int]], amount: tuple[int, int]):
     return {k: (v[0] + amount[0], v[1] + amount[1]) for k, v in ordered_grid.items()}
 
-def grid_print(grid) -> None:
-    print('---' * len(grid[0]), sep='\t')
-    for row in grid:
-        print(*row, sep='\t')
-
-    print('---' * len(grid[0]), sep='\t')
-
-
-    '''print(ordered_edges)
-    min_X = [t for t, c in targets.items() if c[0] == min(x[0] for x in targets.values())]
-    min_Y = [t for t, c in targets.items() if c[1] == min(x[1] for x in targets.values())]
-    print("minimums: ", min_X, min_Y)
-    ordered_corners = []
-    new_corners = []
-    for target, coord in targets.items():
-        if target not in corners:
-            closest = find_shortest_distance(grid, target, lambda g, x: len(g[x]) == 3)
-            distance_secondary = [edge.index(target) for edge in ordered_edges if target in edge]
-            print(distance_secondary)
-        else:
-
-            ordered_corners.append(coord)
-        print(target, closest)
-        print(ordered_corners)'''
-
 def search_radius_iterative(grid: dict[int: list[int]], start: int, distance: int) -> set[int]:
     neighbors = set(grid[start])
     visited = {start}
@@ -247,30 +187,6 @@ def search_radius_iterative(grid: dict[int: list[int]], start: int, distance: in
         neighbors = new_neighbors
 
     return neighbors
-
-def find_shortest_distance(grid: dict[int: list[int]], start: int, target: callable) -> tuple[int, int]:
-    neighbors = set(grid[start])
-    visited = {start}
-    distance = 0
-
-    if target(grid, start):
-        return (start, distance)
-
-    while True:
-        new_neighbors = set()
-        visited_amount = len(visited)
-        distance += 1
-        for neighbor in neighbors:
-            if neighbor not in visited:
-                if target(grid, neighbor):
-                    return (neighbor, distance)
-                visited.add(neighbor)
-                new_neighbors.update(set(grid[neighbor])) # if x not in visited))
-
-        if visited_amount == len(visited):
-            return (None, None)
-        neighbors = new_neighbors
-
 
 
 if __name__ == "__main__":
